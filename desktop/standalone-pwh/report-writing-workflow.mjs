@@ -9,7 +9,7 @@ figures 목록에 본문 설명에 쓰이는 그림이 있으면 target=template
 4. 선택한 작업과 맞는 입력 한 가지를 pwh_desktop_fill_report에 보내세요.
 - 기존 칸 채우기(양식 그대로, fields 있음)는 answers를 사용합니다. fields의 marker마다 줄바꿈 없는 값을 전달하세요. 사용자가 비우라고 한 칸은 text에 빈 문자열을 전달하고, 확인하지 못한 필수 값은 확인 필요로 남기세요.
 - 원래 목차를 유지하는 새 문안(양식 그대로, fields가 비어 있음)은 draft를 사용합니다. writingLayout의 항목을 따라 해당 소제목에 targetId를 지정하고 그 아래에 실질적인 본문이나 표 내용을 작성하세요. 원래 소제목과 순서는 조판기가 유지합니다. 입력 표시가 없어도 기존 제목 자리에 새 주제의 제목을 씁니다.
-- 새 본문(형식 준용)은 draft를 사용합니다. heading의 level 1~3으로 제목 계층을 표현하고, 일반 문단은 body, 데이터 표는 table의 headers와 rows, 표 설명은 caption, 조건과 출처는 note로 전달하세요. 표 머리행과 데이터 행의 열 수를 맞추세요.
+- 새 본문(형식 준용)은 draft를 사용합니다. heading의 level 1~3으로 제목 계층을 표현하고, 일반 문단은 body, 데이터 표는 table의 headers와 rows, 표 설명은 caption, 조건과 출처는 note로 전달하세요. 목록이 내용에 맞으면 reference.roles.markers에서 확인한 기호나 번호 형식으로 각 항목을 시작하세요. 표 머리행과 데이터 행의 열 수를 맞추세요.
 - 새 신청서·평가표 등 빈 양식을 만드는 요청에는 pwh_desktop_fill_report의 form을 사용합니다. 사용자가 이 작업을 요청하면 형식 준용으로 새 항목을 설계할 수 있습니다. 제목, 안내문, 구역별 항목명과 답변 공간을 정하세요. 긴 항목에는 wide 또는 lines를 지정하세요.
 - 현재 문서의 서식만 바꾸라는 요청에는 applyStyle을 사용합니다. 참고 용지와 여백도 적용하라고 요청했으면 pageSetup을 true로 지정하세요.
 
@@ -19,7 +19,7 @@ figures 목록에 본문 설명에 쓰이는 그림이 있으면 target=template
 
 5. 본문과 표를 실제 본문 폭에 맞추고 읽기 쉬운 서식을 유지하세요. 공간이 부족하면 관련 소제목·안내문과 표를 다음 쪽에 배치하고 긴 표는 행 단위로 이어 가세요. 사용자가 판형·여백·쪽수를 정한 경우 그 조건을 고려하세요. 새 본문이나 빈 양식에서 여백을 조정해야 하면 지정한 값만 marginsMm에 밀리미터로 전달하세요. 원본 유지가 필요한 경우에는 기존 본문 폭과 표 구조 안에서 배치하세요.
 
-6. 조판 도구의 prepared, phase, pages와 누락·제약 정보를 확인하세요. 검토할 초안은 phase=draft로 제출하고, pwh_desktop_read_scan에 target=draft를 지정해 제목·목차·본문·표가 요구에 맞는지 다시 읽으세요. 그림을 넣거나 교체했다면 pwh_desktop_read_report_figure에서 target=draft로 그림 목록을 읽고 해당 id를 다시 열어 설명·단계·수치가 현재 요청과 맞는지 확인하세요. 필요하면 pwh_desktop_read_page에 target=draft를 지정해 쪽별 내용과 제목·표의 배치를 확인하세요. 확인 범위는 각 도구의 결과에 따릅니다. 부족한 항목은 검증된 초안에서 이어서 보완한 뒤 phase=complete로 제출하세요. 단순 채우기나 서식 적용은 검토가 끝난 결과를 phase=complete로 한 번에 제출할 수 있습니다. 도구가 여백이나 입력 문제를 보고하면 용지 조건과 작성 목적을 유지하면서 구성이나 분량을 조정해 다시 조판하세요. 각 요청의 실제 반영과 확인이 필요한 항목을 짧게 알리세요.`;
+6. 조판 도구의 prepared, phase, pages와 누락·제약 정보를 확인하세요. 검토할 초안은 phase=draft로 제출하고, pwh_desktop_read_scan에 target=draft를 지정해 제목·목차·본문·표가 요구에 맞는지 다시 읽으세요. changes.retainedSections는 양식 그대로 초안에서 새 본문을 배정하지 않은 원본 절입니다. 전체 문서 작성 요청에서 새 내용이 필요한 절이면 해당 targetId에 문안을 배정해 다시 조판하세요. 일부 절만 수정하라는 요청에서는 지정한 범위를 따르세요. 그림을 넣거나 교체했다면 pwh_desktop_read_report_figure에서 target=draft로 그림 목록을 읽고 해당 id를 다시 열어 설명·단계·수치가 현재 요청과 맞는지 확인하세요. 필요하면 pwh_desktop_read_page에 target=draft를 지정해 쪽별 내용과 제목·표의 배치를 확인하세요. 확인 범위는 각 도구의 결과에 따릅니다. 부족한 항목은 검증된 초안에서 이어서 보완한 뒤 phase=complete로 제출하세요. 단순 채우기나 서식 적용은 검토가 끝난 결과를 phase=complete로 한 번에 제출할 수 있습니다. 도구가 여백이나 입력 문제를 보고하면 용지 조건과 작성 목적을 유지하면서 구성이나 분량을 조정해 다시 조판하세요. 각 요청의 실제 반영과 확인이 필요한 항목을 짧게 알리세요.`;
 
 export function reportWritingWorkflow(mode) {
  const usage = mode === 'exact'

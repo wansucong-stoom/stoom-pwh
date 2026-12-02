@@ -14,7 +14,7 @@ const idPattern=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const escapeHtml=value=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',[String.fromCharCode(39)]:'&#39;'}[char]));
 const parse=value=>typeof value==='string'?JSON.parse(value):value;
-const analysisVersion=6;
+const analysisVersion=7;
 const borderSides=['borderLeft','borderRight','borderTop','borderBottom'];
 const checked=value=>{const result=parse(value);if(result?.ok===false||result?.error)throw Error(result.error||'보고서 양식을 준비하지 못했습니다.');};
 let loadedCore;
@@ -42,10 +42,24 @@ function readFormatting(doc,source){
  const para=parse(p?doc.getCellParaPropertiesAtByPath(section,paragraph,p):doc.getParaPropertiesAt(section,paragraph));
  const named=p?null:parse(doc.getStyleAt(section,paragraph))?.name;
  const take=(value,keys)=>Object.fromEntries(keys.filter(key=>value?.[key]!==undefined).map(key=>[key,value[key]]));
+ const paragraphFormat=take(para,['alignment','lineSpacing','lineSpacingType','marginLeft','marginRight','indent',
+  'spacingBefore','spacingAfter','headType','paraLevel','widowOrphan','keepWithNext','keepLines',
+  'fontLineHeight','englishBreakUnit','koreanBreakUnit']);
+ // The query exposes display pixels. The edit API expects HWPUNIT, doubled for
+ // horizontal margins, indent and non-percent line spacing, per ParaShape.
+ const hwpUnitsPerPixel=7200/doc.getDpi();
+ const halfUnits=['marginLeft','marginRight','indent'];
+ if(paragraphFormat.lineSpacingType&&paragraphFormat.lineSpacingType!=='Percent')halfUnits.push('lineSpacing');
+ for(const key of halfUnits){
+  if(Number.isFinite(paragraphFormat[key]))paragraphFormat[key]=Math.round(paragraphFormat[key]*2*hwpUnitsPerPixel);
+ }
+ for(const key of ['spacingBefore','spacingAfter']){
+  if(Number.isFinite(paragraphFormat[key]))paragraphFormat[key]=Math.round(paragraphFormat[key]*hwpUnitsPerPixel);
+ }
  return {
   named,
   characters:take(chars,['fontFamily','fontFamilies','fontSize','textColor','bold','italic','underlineType','underlineShape','underlineColor','strikethrough','strikeShape','strikeColor','ratios','spacings','relativeSizes','charOffsets','kerning']),
-  paragraph:take(para,['alignment','lineSpacing','lineSpacingType','marginLeft','marginRight','indent','spacingBefore','spacingAfter','headType','paraLevel','widowOrphan','keepWithNext','keepLines','fontLineHeight','englishBreakUnit','koreanBreakUnit']),
+  paragraph:paragraphFormat,
  };
 }
 function captureDecorativeTable(doc,source,dims){
@@ -70,18 +84,41 @@ function captureDecorativeTable(doc,source,dims){
 }
 function outlineAddress(source){return source.section+':'+source.paragraph;}
 
+function paragraphMarker(text){
+ const marker=/^(※|[□■○●◦▶•·–—-](?=\s)|(?:\d+(?:-\d+)*|[가나다라마바사아자차카타파하])[.)](?=\s))/u.exec(text)?.[0];
+ if(!marker)return null;
+ if(/^\d/u.test(marker))return '1'+marker.at(-1);
+ if(/^[가나다라마바사아자차카타파하]/u.test(marker))return '가'+marker.at(-1);
+ return marker;
+}
+
 function readReportStructure(doc,body,tables,tableLabel,decorativeTables){
  const pages=Array.from({length:Math.min(32,doc.getSectionCount())},(_,section)=>({
   paper:parse(doc.getPageDef(section)),columns:parse(doc.getColumnDef(section)),
  }));
- const bodyFormats=new Map();
- for(const {text,format,source} of body){
-  if(source.cellPath||format.characters.bold&&text.length<72&&!text.startsWith('{{'))continue;
-  const key=JSON.stringify(format),sample=bodyFormats.get(key)||{format,weight:0};
+ const bodyFormats=new Map(),markedFormats=new Map();
+ const countFormat=(formats,text,format,marker)=>{
+  const key=JSON.stringify([format,marker]),sample=formats.get(key)||{format,marker,weight:0};
   sample.weight+=Math.min(text.length,100);
-  bodyFormats.set(key,sample);
+  formats.set(key,sample);
+ };
+ const mostUsed=formats=>[...formats.values()].sort((a,b)=>b.weight-a.weight)[0];
+ for(const {text,format,source} of body){
+  if(source.cellPath)continue;
+  const marker=paragraphMarker(text);
+  if(marker){
+   const formats=markedFormats.get(marker)||new Map();
+   countFormat(formats,text,format,marker);
+   markedFormats.set(marker,formats);
+  }
+  if(format.characters.bold&&text.length<72&&!text.startsWith('{{')||marker==='※')continue;
+  countFormat(bodyFormats,text,format,marker);
  }
- const bodyFormat=[...bodyFormats.values()].sort((a,b)=>b.weight-a.weight)[0]?.format||body.at(-1)?.format;
+ const markers=Object.fromEntries([...markedFormats].map(([marker,formats])=>[marker,mostUsed(formats).format]));
+ const representative=mostUsed(bodyFormats);
+ const bodyFormat=representative?.marker
+  ? {...representative.format,paragraph:{...representative.format.paragraph,marginLeft:0,indent:0}}
+  : representative?.format||body.at(-1)?.format;
  const base=bodyFormat?.characters.fontSize||1000;
  const candidates=body.filter(({text,format})=>{
   const {named,characters,paragraph}=format;
@@ -121,7 +158,7 @@ function readReportStructure(doc,body,tables,tableLabel,decorativeTables){
  const note=body.find(item=>/캡션|주석|각주|caption|note/i.test(item.format.named||''));
  return {pages,tables:[...tables.values()].slice(0,48),headings:outline,
   title:cover?{text:cover.text,source:cover.source}:title?{text:title.text,source:title.source}:null,
-  styles:{title:cover?.cells[1].format||title?.format,heading:banner?.cells.find(cell=>cell.text===banner.text)?.format||headingsByLevel[1],headingsByLevel,body:bodyFormat,note:note?.format},
+  styles:{title:cover?.cells[1].format||title?.format,heading:banner?.cells.find(cell=>cell.text===banner.text)?.format||headingsByLevel[1],headingsByLevel,body:bodyFormat,note:note?.format||markers['※'],markers},
   decorations:{cover:cover?{columns:cover.columns,...coverMetrics,cells:cover.cells.map(({source,text,...style})=>style)}:null,heading:banner?{columns:banner.columns,headingColumn:banner.cells.findIndex(cell=>cell.text===banner.text),cells:banner.cells.map(({source,text,...style})=>style)}:null},formTable:tableLabel||null,
   figures:inventoryReportFigures(doc)};
 }
@@ -157,8 +194,32 @@ function formTableStyle(doc,source,info,dims){
  }
  return style;
 }
+function dataTableStyle(doc,{rows,columns}){
+ const first=rows.get(0);
+ if(first?.filter(Boolean).length!==columns)return null;
+ const sample=source=>{
+  const {section,paragraph,cellPath}=source;
+  const {controlIndex,cellIndex}=cellPath[0];
+  const own=parse(doc.getCellOwnProperties(section,paragraph,controlIndex,cellIndex));
+  const keys=[...borderSides,'paddingLeft','paddingRight','paddingTop','paddingBottom','applyInnerMargin','verticalAlign'];
+  if(['none','solid'].includes(own.fillType))keys.push('fillType',...(own.fillType==='solid'?['fillColor']:[]));
+  const properties=Object.fromEntries(keys.filter(key=>own[key]!==undefined).map(key=>[key,own[key]]));
+  return {properties,format:readFormatting(doc,source),width:own.width,header:own.isHeader};
+ };
+ const header=first.map(sample);
+ const marked=header.some(cell=>cell.header);
+ const hasEmphasis=cell=>cell.format.characters.bold||cell.properties.fillType==='solid';
+ if(!marked&&!(header.every(hasEmphasis)&&first.every(source=>paragraphText(doc,source).trim())))return null;
+ for(const [row,sources] of rows){
+  if(row===0||sources.filter(Boolean).length!==columns)continue;
+  const body=sources.map(sample);
+  if(body.some(cell=>cell.header)||!marked&&body.every(hasEmphasis))continue;
+  return {columns,header,body,widths:header.map(cell=>cell.width)};
+ }
+ return null;
+}
 export function analyzeReportTemplate(doc){
- const {sources,unsupported}=styleScanSources(doc,'document'),explicit=new Map(),tables=new Map(),tableSizes=new Map(),decorativeTables=new Map(),body=[];
+ const {sources,unsupported}=styleScanSources(doc,'document'),explicit=new Map(),tables=new Map(),tableSizes=new Map(),decorativeTables=new Map(),body=[],dataCandidates=new Map();
  let tableLabel;
  const controls=new Set(parse(doc.getControls()).map(control=>JSON.stringify([control.list,control.para])));
  const hostKey=(list,section,paragraph,control,cell)=>JSON.stringify([list,section,paragraph,control,cell]);
@@ -186,6 +247,11 @@ export function analyzeReportTemplate(doc){
   else dims={colCount:dims.columns,rowCount:dims.rows};
   const info=parse(doc.getCellInfoByPath(source.section,source.paragraph,JSON.stringify(p)));
   if(!decorativeTables.has(tableKey))decorativeTables.set(tableKey,captureDecorativeTable(doc,source,dims));
+  if(info&&p.length===1&&dims.colCount>1&&dims.rowCount>1&&info.rowSpan===1&&info.colSpan===1&&!containsCellControl(source)){
+   const candidate=dataCandidates.get(tableKey)||{columns:dims.colCount,rows:new Map()};
+   const row=candidate.rows.get(info.row)||[];
+   row[info.col]=source;candidate.rows.set(info.row,row);dataCandidates.set(tableKey,candidate);
+  }
   if(!tableLabel&&!decorativeTables.get(tableKey)&&info&&dims.colCount>=2&&info.col===0&&label(value,64)&&value.trim().length<=40&&!containsCellControl(source)){
    tableLabel=formTableStyle(doc,source,info,dims);
   }
@@ -207,7 +273,14 @@ export function analyzeReportTemplate(doc){
   used.add(marker);blanks.push({name,marker,source:right.source});
  }
  const fields=[...explicit.values(),...blanks];
- return {version:analysisVersion,sections:doc.getSectionCount(),paragraphs:sources.length,fields:fields.slice(0,64).map(field=>({...field,format:readFormatting(doc,field.source)})),structure:readReportStructure(doc,body,tableSizes,tableLabel,decorativeTables),limited:fields.length>64||unsupported.length>0||tableSizes.size>48||doc.getSectionCount()>32};
+ const dataTables=new Map();
+ for(const candidate of dataCandidates.values()){
+  if(dataTables.has(candidate.columns))continue;
+  const style=dataTableStyle(doc,candidate);
+  if(style)dataTables.set(candidate.columns,style);
+ }
+ const structure={...readReportStructure(doc,body,tableSizes,tableLabel,decorativeTables),dataTables:[...dataTables.values()]};
+ return {version:analysisVersion,sections:doc.getSectionCount(),paragraphs:sources.length,fields:fields.slice(0,64).map(field=>({...field,format:readFormatting(doc,field.source)})),structure,limited:fields.length>64||unsupported.length>0||tableSizes.size>48||doc.getSectionCount()>32};
 }
 function addBlankMarkers(doc,fields){
  for(const {source,marker,explicit} of fields){
@@ -327,8 +400,8 @@ export function createReportTemplateLibrary(dataRoot){
    const paper=analysis.structure?.pages[0]?.paper;
    const mm=value=>Math.round(value*25.4/72)/100;
    const page=paper?{widthMm:mm(paper.width),heightMm:mm(paper.height),marginsMm:{top:mm(paper.marginTop),bottom:mm(paper.marginBottom),left:mm(paper.marginLeft),right:mm(paper.marginRight)}}:null;
-   const {styles,formTable,tables,decorations,figures=[]}=analysis.structure||{};
-   const reference={name:template.name,page,roles:styles,formTable,tables,decorations:{cover:!!decorations?.cover,numberedHeadings:!!decorations?.heading}};
+   const {styles,formTable,dataTables=[],tables,decorations,figures=[]}=analysis.structure||{};
+   const reference={name:template.name,page,roles:styles,formTable,dataTableColumns:dataTables.map(table=>table.columns),tables,decorations:{cover:!!decorations?.cover,numberedHeadings:!!decorations?.heading}};
    return {bytes,originalBytes,analysis,template:{...overview({...template,analysis}),reference,mode,rules:template.rules||'',figures:figures.map(publicReportFigure),
     ...(mode==='exact'?{outline:analysis.structure?.headings.map(({text,level})=>({text,level}))||[],...(writingLayout?{writingLayout}:{})}:{}),fields:boundedFields(fields)}};
   },
@@ -428,6 +501,8 @@ function draftParagraphStyle(styles,part){
    paragraph:{...base.paragraph,spacingBefore:base.paragraph.spacingBefore||450,spacingAfter:base.paragraph.spacingAfter||200}};
   return {...format,paragraph:{...format.paragraph,keepWithNext:true}};
  }
+ const marker=(role==='body'||role==='note')&&part.text?paragraphMarker(part.text):null;
+ if(marker&&styles.markers?.[marker])return styles.markers[marker];
  if(role==='note'||role==='caption'){
   const note=styles.note||{...body,characters:{...body.characters,fontSize:Math.max(800,Math.round(bodySize*0.88))},paragraph:{...body.paragraph,spacingBefore:200}};
   return role==='caption'?{...note,paragraph:{...note.paragraph,keepWithNext:true}}:note;
@@ -538,7 +613,10 @@ async function composeStyledReport(prepared,title,parts,kind,marginsMm){
       ...(group.design?.headingColumn!==undefined?{keepWithNext:true}:{}),
      })));
     }
-    const widths=group.design?group.design.cells.slice(0,group.columns).map(cell=>cell.width):tableStyle?.widths;
+    const candidates=group.header?structure?.dataTables||[]:[];
+    const matchingTable=candidates.find(table=>table.columns===group.columns);
+    const dataTable=matchingTable||candidates[0];
+    const widths=group.design?group.design.cells.slice(0,group.columns).map(cell=>cell.width):dataTable?matchingTable?.widths:tableStyle?.widths;
     const weights=widths?.length===group.columns?widths:widths?.length===4&&group.columns===2?[widths[0]+widths[2],widths[1]+widths[3]]:null;
     const totalWidth=format&&weights?(group.design?weights.reduce((sum,value)=>sum+value,0):parse(target.getTableProperties(0,para,controlIndex)).tableWidth):0;
     const totalWeight=weights?.reduce((sum,value)=>sum+value,0),resize=[];
@@ -564,18 +642,24 @@ async function composeStyledReport(prepared,title,parts,kind,marginsMm){
         cellIndex++;
         continue;
        }
-       const skin=label||header?tableStyle?.label:tableStyle?.value;
-       const fillColor=skin?.fill||(header&&!tableStyle?'#e8edf3':null);
-       const fill=fillColor?{fillType:'solid',fillColor}:{};
        const height=Math.max(current.height,Math.min(maxRowHeight,requestedHeight));
-       const fallback=referenceBorders?Object.fromEntries(borderSides.map(side=>[side,referenceBorders])):defaultBorders;
-       const borders=borderSides.some(side=>skin?.sides?.[side]?.type>0)?skin.sides:fallback;
-       checked(target.setCellProperties(0,para,controlIndex,cellIndex,JSON.stringify({...borders,...fill,height,...(header?{isHeader:true}:{})})));
-       if(label||header){
-        const base=tableStyle?.format||draftParagraphStyle(styles,{role:'body'});
-        const font=header?{...base,characters:{...base.characters,bold:true}}:tableStyle?.format;
-        applyFormatting(target,source,font);
-       }else if(text)applyFormatting(target,source,tableStyle?.value?.format||draftParagraphStyle(styles,{role:'body'}));
+       const reference=dataTable?.[header?'header':'body'][matchingTable?column:0];
+       if(reference){
+        checked(target.setCellProperties(0,para,controlIndex,cellIndex,JSON.stringify({...reference.properties,height,isHeader:!!header})));
+        applyFormatting(target,source,reference.format,true);
+       }else{
+        const skin=label||header?tableStyle?.label:tableStyle?.value;
+        const fillColor=skin?.fill||(header&&!tableStyle?'#e8edf3':null);
+        const fill=fillColor?{fillType:'solid',fillColor}:{};
+        const fallback=referenceBorders?Object.fromEntries(borderSides.map(side=>[side,referenceBorders])):defaultBorders;
+        const borders=borderSides.some(side=>skin?.sides?.[side]?.type>0)?skin.sides:fallback;
+        checked(target.setCellProperties(0,para,controlIndex,cellIndex,JSON.stringify({...borders,...fill,height,...(header?{isHeader:true}:{})})));
+        if(label||header){
+         const base=tableStyle?.format||draftParagraphStyle(styles,{role:'body'});
+         const font=header?{...base,characters:{...base.characters,bold:true}}:tableStyle?.format;
+         applyFormatting(target,source,font);
+        }else if(text)applyFormatting(target,source,tableStyle?.value?.format||draftParagraphStyle(styles,{role:'body'}));
+       }
        if(totalWidth){
         const weight=weights.slice(column,column+span).reduce((sum,width)=>sum+width,0);
         resize.push({cellIdx:cellIndex,widthDelta:Math.floor(totalWidth*weight/totalWeight)-current.width});

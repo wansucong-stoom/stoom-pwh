@@ -1,12 +1,12 @@
 {
-  "sha256": "826b5d66c508a2abb68eec68b72e1785c555662cf631068b3a58031094fcb4c8",
-  "baseVersion": "0.6.69",
-  "baseEditorSha256": "793e2ee95dde910bdd585b1f5e0cc1df815d8dea01210db3800240f2a0c0bcb0",
+  "sha256": "c3e8b5d34d71029f331ed422bf482c9ae647cf5101c174b0d20e379f4d47488a",
+  "baseVersion": "0.6.70",
+  "baseEditorSha256": "b34472eaaff7380a57d68320bea6d04d76f3feb20ade24fa513379288f460fe6",
   "upstreamCommit": "1a76570e833917d15817415a53c09ad61ab3203f",
   "buildInputs": {
     "schemaVersion": 1,
     "variant": "desktop",
-    "sha256": "5ad75365631e3d40301ce54acf6f7f9a90f01bca3eff3c0c2d7fde71a0ee3267",
+    "sha256": "a169f2d5c8fed7bd60dcad739c7755c4ca199d3fd6f6fe4c66de7455fa3da80a",
     "files": [
       {
         "path": "desktop/standalone-pwh/build-desktop-editor.mjs",
@@ -30,7 +30,7 @@
       },
       {
         "path": "package.json",
-        "sha256": "978d0d8c00e2bbce292cf3c4a06e58d938185507181d1fb78901f6cb7c04fd51"
+        "sha256": "3e5c97fb71cb6325fb382a7f1e0ae27a06c9169fae881b12403ffd3988348a26"
       },
       {
         "path": "scripts/build-inline.mjs",

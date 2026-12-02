@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pluginVersion": "0.6.69",
+  "pluginVersion": "0.6.70",
   "copyPolicy": "Original bytes; .test.mjs filenames renamed to .check.mjs for staged-only discovery.",
   "files": [
     {
@@ -163,13 +163,13 @@
       "path": "standalone-pwh/client/editor.js",
       "source": "standalone-pwh/client/editor.js",
       "size": 2867540,
-      "sha256": "826b5d66c508a2abb68eec68b72e1785c555662cf631068b3a58031094fcb4c8"
+      "sha256": "c3e8b5d34d71029f331ed422bf482c9ae647cf5101c174b0d20e379f4d47488a"
     },
     {
       "path": "standalone-pwh/client/manifest.json",
       "source": "standalone-pwh/client/manifest.json",
       "size": 20583,
-      "sha256": "7c42dbf5cd5b6cfafcb0fa095be32867a3cfe7fd843cde2d86a3a5fa8ef81ae3"
+      "sha256": "0d6972323249c4f5e1d42537915d776d3a5626cd43640f3db48be986f607751a"
     },
     {
       "path": "standalone-pwh/codex-agent.mjs",
@@ -498,20 +498,20 @@
     {
       "path": "standalone-pwh/report-outline.mjs",
       "source": "standalone-pwh/report-outline.mjs",
-      "size": 13011,
-      "sha256": "c17eeeba899281d3193eea3d7918b1cf0968933556e542abff40753d0d9ffd65"
+      "size": 13211,
+      "sha256": "87f7232e7fd1592d693ecb378dc39922dfbd3a437ed278fff0fa73f38cd1b6ae"
     },
     {
       "path": "standalone-pwh/report-templates.mjs",
       "source": "standalone-pwh/report-templates.mjs",
-      "size": 54556,
-      "sha256": "430a6f925ba2b57b15713beae8f12c008651e9bb0132c04230f19532f92e90e3"
+      "size": 59180,
+      "sha256": "cdba83c4af4d1cae6722525642367b8f26d603a555defacef2ec1a8a290a3513"
     },
     {
       "path": "standalone-pwh/report-writing-workflow.mjs",
       "source": "standalone-pwh/report-writing-workflow.mjs",
-      "size": 8485,
-      "sha256": "7b675310eee2e2481807cd1b0f04ba3e61b50e15d1d1748d3f09f543c5bba8c3"
+      "size": 8940,
+      "sha256": "a853e1ca764788bfb6a862fbd76033c38fa51cc73bb435d43f2aa97c479a3763"
     },
     {
       "path": "standalone-pwh/rewrite.mjs",
@@ -643,7 +643,7 @@
       "path": "standalone-pwh/version.json",
       "source": "standalone-pwh/version.json",
       "size": 21,
-      "sha256": "c48db361de35fc982b6ee3bfe56ceed17533a457ac9afd0a26ca03209798d78a"
+      "sha256": "915de1abb8d68ba8125a3efc7f181850dc2942ff012869da35dbb1614f1bccfb"
     },
     {
       "path": "standalone-pwh/window-close-controller.mjs",

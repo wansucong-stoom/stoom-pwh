@@ -1,17 +1,17 @@
 {
   "kind": "studio-inline",
-  "version": "0.6.69",
+  "version": "0.6.70",
   "upstreamVersion": "0.8.7",
   "upstreamCommit": "1a76570e833917d15817415a53c09ad61ab3203f",
   "files": {
-    "editor.js": "793e2ee95dde910bdd585b1f5e0cc1df815d8dea01210db3800240f2a0c0bcb0",
+    "editor.js": "b34472eaaff7380a57d68320bea6d04d76f3feb20ade24fa513379288f460fe6",
     "rhwp-studio.css": "0e31edc897ba7b9e7f58a36b36fa8be4191ee790547553adce02fec501388c5d",
     "editor-body.html": "3b41d2f03c59cf7218d24c799cb07594db4f1d64c549f7f82e5bce3028119b6e"
   },
   "buildInputs": {
     "schemaVersion": 1,
     "variant": "common",
-    "sha256": "397da6f275ceceeae18839d861825b413bd55946fa47056c40fe44c3f7314dfc",
+    "sha256": "ef0a0c0be799c075b4a18094e0ed9e18a3bbd011e61ee78a8341b8222c6adf72",
     "files": [
       {
         "path": "docs/engine-patches/studio/clipboard-safety.patch",
@@ -23,7 +23,7 @@
       },
       {
         "path": "package.json",
-        "sha256": "978d0d8c00e2bbce292cf3c4a06e58d938185507181d1fb78901f6cb7c04fd51"
+        "sha256": "3e5c97fb71cb6325fb382a7f1e0ae27a06c9169fae881b12403ffd3988348a26"
       },
       {
         "path": "scripts/build-inline.mjs",

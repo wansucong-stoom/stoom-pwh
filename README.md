@@ -32,7 +32,7 @@ Pwh는 **무료·오픈소스 HWP/HWPX 문서 편집기**입니다. 익숙한 �
 | **Pwh Desktop · Apple Silicon Mac 시험판** | [GitHub 릴리스](https://github.com/wansucong-stoom/stoom-pwh/releases) · [설치 안내](docs/MACOS.md) | 새 Mac 패키지를 앱에서 확인한 뒤 직접 설치 |
 | **Pwh 플러그인 · Codex 데스크톱** | [GitHub 릴리스의 플러그인 ZIP](https://github.com/wansucong-stoom/stoom-pwh/releases/latest) | 최신 플러그인으로 갱신 |
 
-GitHub 정식 릴리스는 **Pwh 0.6.69 · Desktop 0.1.51 · 공통 코어 r33**입니다. 이 릴리스의 Windows, Linux, Apple Silicon macOS 패키지는 같은 조판 코어와 편집기를 사용합니다. [구역 나누기와 Word 문서](docs/USER-GUIDE.md#구역-나누기와-word-문서)
+GitHub 정식 릴리스는 **Pwh 0.6.70 · Desktop 0.1.52 · 공통 코어 r33**입니다. 세 플랫폼에 자주 쓰는 양식의 문단 간격·내어쓰기와 데이터 표 서식 보존을 보완했습니다. [변경 이력](docs/CHANGELOG.md)
 
 Windows Store 설치판은 Microsoft Store에 게시된 버전으로 업데이트됩니다. 이전 MSI 사용자는 [Store 이전 안내](docs/PWH-DESKTOP.md#설치와-사용)를 참고하세요.
 

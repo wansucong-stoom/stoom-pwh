@@ -188,9 +188,11 @@ export function applyOutlineDraft(doc,locations,draft,applyStyle){
   const offset=inserted.filter(other=>other.section===item.section&&other.paragraph<item.paragraph).reduce((n,other)=>n+other.parts.length,0);
   for(const [index,part] of item.parts.entries())expected.push({source:{section:item.section,paragraph:item.paragraph+offset+index},text:part.text});
  }
+ const retainedSections=[...locations.catalogs.values()].filter(group=>group.heading&&!drafted.get(group.id)?.length)
+  .map(group=>({targetId:group.id,heading:group.heading.text}));
  return {
   translateSource:translated,
-  changes:{kind:'exact_outline',paragraphs:mutations.length+inserted.reduce((n,item)=>n+item.parts.length,0),sections:[...drafted.values()].filter(items=>items.length).length},
+  changes:{kind:'exact_outline',paragraphs:mutations.length+inserted.reduce((n,item)=>n+item.parts.length,0),sections:[...drafted.values()].filter(items=>items.length).length,retainedSections},
   validate(target){
    for(const {source,text} of expected)if(paragraphText(target,source).trim()!==text.trim())throw Error('작성 후 원본 목차나 본문을 다시 확인하지 못했습니다.');
   },

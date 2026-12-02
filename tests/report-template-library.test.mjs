@@ -118,6 +118,86 @@ test('registered templates keep their names and rules and verify separately type
   }
   assert.deepEqual(inspectBodyFlow(designed).overflows,[]);
  }finally{designed.free();}
+ await t.test('generated tables and list items use the corresponding reference styles',async()=>{
+  const reference=HwpDocument.createEmpty(),sourcePath=path.join(dir,'열마다 다른 서식.hwpx');
+  const pageContents='<p>교육 운영 기준과 업무에 필요한 내용을 안내합니다.</p><p>○ 이전 세부 계획</p><p>□ 이전 주요 항목</p>'+
+   '<table><tr><td>담당자</td><td></td></tr></table>'+
+   '<table><tr><th>기간</th><th>활동</th><th>평가</th></tr><tr><td>1주</td><td>실습</td><td>점검</td></tr></table>';
+  let expected;
+  const keys=['borderLeft','borderRight','borderTop','borderBottom','fillType','fillColor','paddingLeft','paddingTop','applyInnerMargin','verticalAlign'];
+  const readCells=(document,{para,controlIndex})=>Array.from({length:6},(_,index)=>{
+   const cellPath=JSON.stringify([{controlIndex,cellIndex:index,cellParaIndex:0}]);
+   const cell=JSON.parse(document.getCellOwnProperties(0,para,controlIndex,index));
+   const char=JSON.parse(document.getCellCharPropertiesAtByPath(0,para,cellPath,0));
+   const paragraph=JSON.parse(document.getCellParaPropertiesAtByPath(0,para,cellPath));
+   return {width:cell.width,format:{...Object.fromEntries(keys.map(key=>[key,cell[key]])),fontSize:char.fontSize,
+    textColor:char.textColor,bold:char.bold,alignment:paragraph.alignment}};
+  });
+  try{
+   reference.pasteHtml(0,0,0,pageContents);
+   const setBullet=(text,marginLeft,indent,bold)=>{
+    const {para}=search(reference,text)[0],length=reference.getParagraphLength(0,para);
+    const props={marginLeft,indent,spacingAfter:240,lineSpacingType:'Fixed',lineSpacing:2700};
+    assert.equal(JSON.parse(reference.applyParaFormat(0,para,JSON.stringify(props))).ok,true);
+    assert.equal(JSON.parse(reference.applyCharFormat(0,para,0,length,JSON.stringify({fontSize:1200,bold}))).ok,true);
+   };
+   setBullet('이전 세부 계획',2400,-1800,false);
+   setBullet('이전 주요 항목',1050,-525,true);
+   const table=JSON.parse(reference.getControls()).filter(item=>item.ctrlId==='tbl')[1];
+   const noBorder={type:0,width:0,color:'#000000'},blueBorder={type:1,width:4,color:'#145d7d'};
+   for(const [index,cell] of readCells(reference,table).entries()){
+    const position=JSON.stringify([{controlIndex:table.controlIndex,cellIndex:index,cellParaIndex:0}]);
+    const header=index<3;
+    const props={borderLeft:noBorder,borderRight:noBorder,borderTop:noBorder,borderBottom:header?blueBorder:noBorder,
+     fillType:header?'solid':'none',...(header?{fillColor:['#125377','#267997','#16476d'][index]}:{}),
+     paddingLeft:280+(index%3)*60,paddingTop:210,applyInnerMargin:true,verticalAlign:index%3};
+    assert.equal(JSON.parse(reference.setCellProperties(0,table.para,table.controlIndex,index,JSON.stringify(props))).ok,true);
+    const length=reference.getCellParagraphLengthByPath(0,table.para,position);
+    assert.equal(JSON.parse(reference.applyCharFormatInCellByPath(0,table.para,position,0,length,JSON.stringify({
+     fontSize:header?1150:1000,bold:index!==1&&header,textColor:header?'#ffffff':'#17364a',
+    }))).ok,true);
+    assert.equal(JSON.parse(reference.applyParaFormatInCellByPath(0,table.para,position,JSON.stringify({
+     alignment:['center','left','right'][index%3],
+    }))).ok,true);
+   }
+   const widths=[8000,24000,10519];
+   const changes=readCells(reference,table).map(({width},cellIdx)=>({cellIdx,widthDelta:widths[cellIdx%3]-width}));
+   assert.equal(JSON.parse(reference.resizeTableCells(0,table.para,table.controlIndex,JSON.stringify(changes))).ok,true);
+   const bytes=reference.exportHwpx(),reopened=new HwpDocument(bytes);
+   await fs.writeFile(sourcePath,bytes);
+   try{expected=readCells(reopened,JSON.parse(reopened.getControls()).filter(item=>item.ctrlId==='tbl')[1]);}finally{reopened.free();}
+  }finally{reference.free();}
+  const referenceRecord=await lib.register(sourcePath,{organization:'시험 기관',name:'교육 운영표'});
+  try{
+   const prepared=await lib.prepare(referenceRecord.id,'adapt');
+   const output=await createPreparedDraft(prepared,{title:'학습 지원 일정',paragraphs:[
+    {role:'body',text:'새 운영 기준을 안내합니다.'},
+    {role:'body',text:'○ 새 세부 계획'},
+    {role:'body',text:'□ 새 주요 항목'},
+    {role:'table',headers:['주차','지원 활동','후속 조치'],rows:[['2주','신청을 받습니다.','이메일 안내']]},
+   ]});
+   const document=new HwpDocument(output.bytes);
+   try{
+    const [table]=JSON.parse(document.getControls()).filter(item=>item.ctrlId==='tbl');
+    const actual=readCells(document,table);
+    assert.deepEqual(actual.map(cell=>cell.format),expected.map(cell=>cell.format));
+    assert.ok(actual[1].width>actual[0].width*2);
+    assert.ok(Math.abs(actual[1].width/actual[0].width-expected[1].width/expected[0].width)<0.01);
+    assert.equal(search(document,'후속 조치').length,1);
+    assert.equal(search(document,'실습').length,0);
+    const paragraph=(text)=>search(document,text)[0].para;
+    const readPara=text=>JSON.parse(document.getParaPropertiesAt(0,paragraph(text)));
+    assert.equal(readPara('새 운영 기준을 안내합니다.').indent,0);
+    assert.equal(readPara('새 세부 계획').indent,-12);
+    assert.equal(readPara('새 주요 항목').indent,-3.5);
+    assert.equal(readPara('새 세부 계획').spacingAfter,3.2);
+    assert.equal(readPara('새 세부 계획').lineSpacing,18);
+    assert.equal(readPara('새 세부 계획').lineSpacingType,'Fixed');
+    assert.equal(JSON.parse(document.getCharPropertiesAt(0,paragraph('새 주요 항목'),0)).bold,true);
+    assert.deepEqual(inspectBodyFlow(document).overflows,[]);
+   }finally{document.free();}
+  }finally{await lib.remove(referenceRecord.id);}
+ });
  const blankFormSource=path.join(dir,'빈 입력 표시가 없는 양식.hwpx'),reference=HwpDocument.createEmpty();
  try{
   reference.createBlankDocument();
@@ -241,6 +321,14 @@ test('registered templates keep their names and rules and verify separately type
   assert.equal(search(filledOutline,'결과 발표').length,1);
   assert.equal(search(filledOutline,'활동').some(item=>item.cellContext?.cellIdx===1),true);
  }finally{filledOutline.free();}
+ const firstSection=outlinePrepared.template.writingLayout.find(item=>item.heading==='학습 목표');
+ const partial=await createPreparedExactDraft(outlinePrepared,{title:'목표 개정',paragraphs:[
+  {role:'heading',targetId:firstSection.id,text:'학습 목표'},
+  {role:'body',text:'문제를 구체화합니다.'},
+ ]});
+ assert.deepEqual(partial.changes.retainedSections.map(item=>item.heading),['강의 구성']);
+ const partialDocument=new HwpDocument(partial.bytes);
+ try{assert.equal(search(partialDocument,'강의 구성').length,1);}finally{partialDocument.free();}
  assert.deepEqual(await fs.readFile(outlineSource),originalOutline);
  const originalFigure=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAGAAAAAwCAIAAABhdOiYAAAAZElEQVR4nO3QMQ0AIADAMGxgCHWIxgGc7GgyAUvHXFuXxveDeIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBwgQIAAAQoHCBAgQIDCAQIECBCgcIAAAQIEKBygRwfscIbxWbPlUAAAAABJRU5ErkJggg==','base64');
  const newFigure=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAGAAAAAwCAIAAABhdOiYAAAAZElEQVR4nO3QMQ0AIADAMCRyIwflOICTHU0mYOmYe+nS+H4QDxAgQIAAhQMECBAgQOEAAQIECFA4QIAAAQIUDhAgQIAAhQMECBAgQOEAAQIECFA4QIAAAQIUDhAgQIAAhQP06ABAvRk88VQZjgAAAABJRU5ErkJggg==','base64');
