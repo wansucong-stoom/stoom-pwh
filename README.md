@@ -6,8 +6,9 @@
 
 <p align="center">
   <a href="https://apps.microsoft.com/detail/9NXGD60MHMT2">Windows 설치</a> ·
+  <a href="#android-시험판">Android 시험판</a> ·
   <a href="https://tools.stoom.win/pwh/">제품 소개</a> ·
-  <a href="https://github.com/wansucong-stoom/stoom-pwh/releases/latest">GitHub 릴리스</a> ·
+  <a href="https://github.com/wansucong-stoom/stoom-pwh/releases/latest">GitHub 정식 릴리스</a> ·
   <a href="docs/USER-GUIDE.md">사용 안내</a> ·
   <a href="docs/README.md">문서 모음</a>
 </p>
@@ -30,25 +31,16 @@ Pwh는 **무료·오픈소스 HWP/HWPX 문서 편집기**입니다. 익숙한 �
 | **Pwh Desktop · Windows x64** | **[Microsoft Store](https://apps.microsoft.com/detail/9NXGD60MHMT2)** | Store에서 업데이트. 앱 상단에서도 새 Store 버전을 확인 |
 | **Pwh Desktop · Linux x64 시험판** | [GitHub 릴리스](https://github.com/wansucong-stoom/stoom-pwh/releases/latest) · [설치 안내](docs/LINUX.md) | 같은 정식 릴리스의 Linux 패키지를 확인하고 앱에서 업데이트 |
 | **Pwh Desktop · Apple Silicon Mac 시험판** | [GitHub 릴리스](https://github.com/wansucong-stoom/stoom-pwh/releases) · [설치 안내](docs/MACOS.md) | 새 Mac 패키지를 앱에서 확인한 뒤 직접 설치 |
+| **Pwh Android · Android 8 이상 시험판** | **[APK 다운로드][android-apk]** · [릴리스][android-release] | 새 APK를 기존 앱 위에 설치 |
 | **Pwh 플러그인 · Codex 데스크톱** | [GitHub 릴리스의 플러그인 ZIP](https://github.com/wansucong-stoom/stoom-pwh/releases/latest) | 최신 플러그인으로 갱신 |
-
-GitHub 정식 릴리스는 **Pwh 0.6.70 · Desktop 0.1.52 · 공통 코어 r33**입니다. 세 플랫폼에 자주 쓰는 양식의 문단 간격·내어쓰기와 데이터 표 서식 보존을 보완했습니다. [변경 이력](docs/CHANGELOG.md)
 
 Windows Store 설치판은 Microsoft Store에 게시된 버전으로 업데이트됩니다. 이전 MSI 사용자는 [Store 이전 안내](docs/PWH-DESKTOP.md#설치와-사용)를 참고하세요.
 
-**도구 → 문서 비교**에서 두 HWP·HWPX 문서의 차이를 별도 창으로 볼 수 있습니다. 비교를 열면 현재 문서의 편집 상태를 비교용으로 복사하고 작업 중인 탭과 실행 취소 기록을 유지합니다.
+### Android 시험판
 
-Desktop에서는 자주 쓰는 기관 양식을 등록해 AI 요청에 사용할 수 있습니다. 문서에 맞춰 그림과 한글 도식을 갱신하고, 저장 후 전체 그림이 보이는지 확인합니다. [자주 쓰는 양식](docs/PWH-DESKTOP.md#자주-쓰는-양식)
+갤럭시탭 등 Android 8 이상에서 사용할 수 있습니다. [APK를 내려받아][android-apk] 설치한 뒤 HWP·HWPX 문서를 열고 편집할 수 있습니다. HWPX 저장과 인쇄는 Android 시스템 창에서 진행하며, **파일 → 복구본 보기**에서 작업을 이어갈 수 있습니다.
 
-기존 첨부 문서 열기와 빈 조판기 열기를 구분합니다. 기존 HWPX는 새 문서나 출력 폴더를 만들지 않고 읽기 전용으로 열기를 준비하며, 파일 준비와 실제 우측 편집기 로드를 구별합니다. 이전 버전의 MCP 연결 복구도 유지합니다. [지원·검증 범위](docs/verification/PLUGIN-FILE-OPEN.md)
-
-[표의 상하좌우 자동 채우기](docs/AUTO-FILL.md), 대화상자 키보드 이동과 메뉴·제품 정보 정렬 보완이 포함됩니다. 설치판 반영 여부는 [변경 이력](docs/CHANGELOG.md)을 확인하세요.
-
-**도형·연결선·글상자 그리기**와 **화면 폭·배율에 맞춘 자동 쪽 배치**를 공통 편집기와 Desktop에 제공합니다. [지원 및 검증 범위](docs/verification/DRAWING-AND-PAGE-ARRANGEMENT.md)
-
-공통 조판 코어에서는 **저장된 쪽 경계와 그림·표의 공간 예약**을 함께 보완합니다. 누락된 글줄 정보를 보충할 때 유효한 쪽 시작점을 유지하고, 다음 쪽에 배치할 그림의 높이를 앞쪽 본문에 중복 부과하지 않습니다. [적용 조건과 검증 범위](docs/verification/STORED-PAGE-FRAMES.md)
-
-**운영 사이트:** [STOOM Tools](https://tools.stoom.win/) · [Pwh 제품 소개](https://tools.stoom.win/pwh/) · [STOOM](https://stoom.win/)
+하드웨어 키보드에서 `Ctrl+N` 다음 `T`를 누르면 **표 만들기**가 열립니다. `Alt+N`은 새 문서, `Alt+O`는 문서 열기, `Alt+S`는 저장입니다. [Android 시험판 변경 내역][android-release]
 
 ## 주요 기능
 
@@ -56,10 +48,11 @@ Desktop에서는 자주 쓰는 기관 양식을 등록해 AI 요청에 사용할
 | --- | --- |
 | **익숙한 편집 화면** | 편집·보기·입력·서식·쪽·표·도구별 그래픽 메뉴, 스타일 목록, 모양 복사와 한글 호환 단축키 |
 | **글과 문단** | 글자 모양, 정렬, 문단 간격·여백, 글머리표, 문자표, 찾기와 찾아 바꾸기 |
-| **표와 중첩 표** | 셀 크기 조절, 너비·높이 맞추기, 행·열 편집, 병합·분할, 테두리·배경, 셀 복사·붙여넣기 |
-| **그림과 개체** | 그림 이동·크기 조절·속성 편집, 그림 교체, 글자처럼 취급한 표 앞뒤 커서와 선택 |
-| **용지와 출력** | 용지·여백 설정, 인쇄 미리보기, 쪽 범위 인쇄, 쪽을 그림으로 저장 |
-| **문서 작업 공간** | 최근 문서, 여러 문서 탭, 문서별 AI 대화와 선택 영역 수정 요청 |
+| **표와 중첩 표** | 셀 크기 조절, 행·열 편집, 병합·분할, 테두리·배경, 표 전체 선택, 셀 복사·붙여넣기와 [자동 채우기](docs/AUTO-FILL.md) |
+| **그림과 개체** | 그림 이동·크기 조절·속성 편집, 그림 교체, [도형·연결선·글상자 그리기](docs/verification/DRAWING-AND-PAGE-ARRANGEMENT.md) |
+| **용지와 출력** | 용지·여백 설정, 화면 폭과 배율에 맞춘 자동 쪽 배치, 인쇄 미리보기, 쪽 범위 인쇄와 그림으로 저장 |
+| **Desktop 작업 공간** | 최근 문서, 여러 문서 탭, 두 HWP·HWPX 문서 비교, 문서별 AI 대화와 선택 영역 수정 |
+| **기관 양식** | [자주 쓰는 양식](docs/PWH-DESKTOP.md#자주-쓰는-양식)을 등록하고 AI로 문서 작성에 활용 |
 | **큰 파일** | 파일 크기와 연결 환경에 맞춘 분할 전송·저장 |
 
 [AI 대화로 글자·문단 모양을 편집하고 취소선을 검수하는 방법](docs/USER-GUIDE.md#문서-열기부터-저장까지)
@@ -74,6 +67,7 @@ Desktop에서는 자주 쓰는 기관 양식을 등록해 AI 요청에 사용할
 
 | 작업 | 단축키 |
 | --- | --- |
+| 표 만들기 / 찾아 바꾸기 | `Ctrl+N, T` / `Ctrl+Q, A` |
 | 글자 모양 / 문단 모양 | `Alt+L` / `Alt+T` |
 | 문자표 / 편집 용지 | `Ctrl+F10` / `F7` |
 | 문단·조판 부호 / 투명 선 | `Ctrl+G,T` · `Ctrl+G,C` / `Ctrl+G,B` |
@@ -96,17 +90,13 @@ Desktop에서는 자주 쓰는 기관 양식을 등록해 AI 요청에 사용할
 
 공통 표 크기 조절은 파일에 저장된 최소 높이 대신 실제 행 배치를 기준으로 드래그·단축키·높이 맞추기를 계산합니다. 일반·중첩·병합 표와 쪽 분할 표가 같은 기준을 사용하며, 편집 전의 문서 배치는 보존합니다. [적용 상태와 검증 범위](docs/verification/TABLE-RESIZE-GRID.md)
 
-Pwh와 Desktop은 같은 공통 편집기와 **rhwp 기반 WASM 코어**를 사용합니다. 지원 범위와 검증 조건은 아래 문서에서 확인할 수 있습니다.
-
-자동 채우기와 대화상자 개선은 공통 편집기의 명령·입력 처리에 적용합니다. 일반 표와 중첩 표가 같은 셀 경로와 실행 취소 체계를 사용하며, 같은 r32 조판 코어를 사용합니다.
-
-98번 코어 패치는 기본 도형·글상자·곡선의 생성과 셀 경로 삽입, 연결선의 화살표 속성 보존을 담당합니다. 자동 쪽 배치는 문서의 조판을 바꾸지 않는 화면 표시 기능이며, rhwp Studio의 기존 다중 쪽 배치에 기본값·설정 이전을 연결합니다.
+Pwh 플러그인과 Desktop, Android 시험판은 **rhwp 기반 WASM 조판 코어**를 공유합니다. 저장된 쪽 경계와 다음 쪽으로 넘어가는 그림·표의 공간 계산은 [쪽 배치 검증 문서](docs/verification/STORED-PAGE-FRAMES.md)에서 확인할 수 있습니다.
 
 | 찾는 내용 | 안내 |
 | --- | --- |
-| **사용과 지원 범위** | [사용 안내](docs/USER-GUIDE.md) · [표 안의 명령](docs/TABLE-COMMANDS.md) · [기능 범위와 제한](docs/PWH-COMPATIBILITY-LIMITS.md) |
+| **사용과 지원 범위** | [사용 안내](docs/USER-GUIDE.md) · [표 안의 명령](docs/TABLE-COMMANDS.md) · [플러그인 문서 열기](docs/verification/PLUGIN-FILE-OPEN.md) · [기능 범위와 제한](docs/PWH-COMPATIBILITY-LIMITS.md) |
 | **검증 결과** | [속도 개선 이력](docs/PERFORMANCE-HISTORY.md) · [현재 편집 성능](docs/EDITOR-PERFORMANCE.md) · [조판 비교 요약](docs/LAYOUT-FIDELITY.md) · [그림 이동·실행 취소](docs/verification/PICTURE-MOTION.md) |
-| **개발과 기여** | [문서 모음](docs/README.md) · [아키텍처](docs/ARCHITECTURE.md) · [rhwp 원본 대비 변경](docs/RHWP-DIFFERENCES.md) · [기여 안내](CONTRIBUTING.md) · [변경 이력](docs/CHANGELOG.md) |
+| **개발과 기여** | [문서 모음](docs/README.md) · [아키텍처](docs/ARCHITECTURE.md) · [rhwp 원본 대비 변경](docs/RHWP-DIFFERENCES.md) · [Android 빌드 문서][android-build] · [기여 안내](CONTRIBUTING.md) · [변경 이력](docs/CHANGELOG.md) |
 
 ## 데이터와 오픈소스
 
@@ -115,3 +105,7 @@ Pwh와 Desktop은 같은 공통 편집기와 **rhwp 기반 WASM 코어**를 사�
 Pwh는 STOOM이 운영하는 독립 프로젝트이며, [rhwp](https://github.com/edwardkim/rhwp)의 문서 코어와 Studio를 바탕으로 공통 편집기·Desktop·AI 연결을 개발합니다.
 
 [MIT 라이선스](LICENSE) · [외부 구성 요소 고지](THIRD_PARTY_NOTICES.md) · [보안 문제 신고](SECURITY.md)
+
+[android-apk]: https://github.com/wansucong-stoom/stoom-pwh/releases/download/android-preview-0.6.70.3/Pwh-0.6.70-android.3.apk
+[android-release]: https://github.com/wansucong-stoom/stoom-pwh/releases/tag/android-preview-0.6.70.3
+[android-build]: https://github.com/wansucong-stoom/stoom-pwh/blob/android-preview-0.6.70.3/packaging/android/README.md
