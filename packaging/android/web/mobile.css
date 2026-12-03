@@ -1,0 +1,202 @@
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  font-family: system-ui, sans-serif;
+}
+#mobile-header {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 4px 8px;
+  background: #071019;
+  color: #e3faff;
+}
+.mobile-identity, .mobile-file-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mobile-identity {
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.mobile-identity img {
+  flex: 0 0 auto;
+}
+.mobile-name {
+  display: grid;
+  min-width: 0;
+  line-height: 1.2;
+}
+.mobile-name strong {
+  font-size: 13px;
+}
+#mobile-name {
+  color: #c6dee8;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mobile-file-actions button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 8px;
+  border: 1px solid #315466;
+  border-radius: 6px;
+  background: #122736;
+  color: #f4fdff;
+  font: 600 13px/1 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.mobile-file-actions button:last-child {
+  background: #16718c;
+  border-color: #5d9caf;
+}
+.mobile-file-actions button:disabled {
+  opacity: 0.5;
+}
+.mobile-file-actions button:focus-visible {
+  outline: 2px solid #79d8ef;
+}
+#mobile-status {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 4px 10px;
+  background: #e9f3f7;
+  color: #163a49;
+  font-size: 12px;
+}
+#mobile-status:empty {
+  display: none;
+}
+#mobile-recovery:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 4px 10px;
+  flex: 0 0 auto;
+  background: #e9f3f7;
+  color: #163a49;
+  font-size: 12px;
+}
+#mobile-recovery-dialog {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 32px));
+  border: 1px solid var(--ui-border-strong, #c5d6df);
+  border-radius: 10px;
+  padding: 16px;
+  color: var(--ui-text, #102837);
+  background: var(--ui-surface, #fff);
+}
+#mobile-recovery-dialog::backdrop {
+  background: #0c1a2480;
+}
+#mobile-recovery-dialog h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+#mobile-recovery-dialog select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-block: 4px 12px;
+}
+#mobile-recovery button, .mobile-recovery-actions button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #a0b4c0;
+  border-radius: 5px;
+  color: #133041;
+  background: #fff;
+}
+.mobile-recovery-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.mobile-recovery-actions button:last-child {
+  color: #fff;
+  background: #16718c;
+}
+#mobile-status[data-error="true"] {
+  color: #8c2b24;
+  background: #fff3ef;
+}
+#studio-root {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 0 !important;
+}
+#studio-root #pwh-ai-floating, #studio-root [data-recent],
+#studio-root [data-cmd="file:print-to-pdf"],
+#studio-root [data-cmd="file:save-as-hwp"], #studio-root [data-cmd="file:export-html"],
+#studio-root [data-cmd="file:export-doc"] {
+  display: none !important;
+}
+.mobile-ribbon-toggle {
+  display: none;
+}
+@media (max-width: 340px) {
+  .mobile-file-actions button {
+    padding-inline: 5px;
+  }
+  #mobile-header {
+    gap: 4px;
+  }
+}
+@media (max-height: 560px) {
+  #icon-toolbar.pwh-context-ribbon,
+  #icon-toolbar.pwh-context-ribbon .tb-scroll-viewport,
+  #icon-toolbar.pwh-context-ribbon .tb-scroll-track,
+  #icon-toolbar.pwh-context-ribbon .pwh-ribbon-panel {
+    height: 56px;
+    min-height: 56px;
+  }
+  .pwh-ribbon-section-label {
+    display: none;
+  }
+}
+@media (max-height: 420px) {
+  html:not(.mobile-ribbon-open) #icon-toolbar,
+  #toolbox-basic-toggle {
+    display: none !important;
+  }
+  .mobile-ribbon-toggle {
+    display: block;
+    flex: 0 0 auto;
+    min-width: 44px;
+    min-height: 40px;
+    border: 0;
+    border-inline-start: 1px solid var(--ui-border-light);
+    background: transparent;
+    color: var(--ui-text);
+    font: inherit;
+  }
+  .mobile-ribbon-toggle[aria-expanded="true"] {
+    color: var(--ui-link);
+  }
+}
+@media (max-width: 560px) {
+  #menu-bar {
+    min-width: 0;
+  }
+  #editor-area {
+    min-width: 0;
+  }
+  .stb-zoom-range-wrap {
+    display: none !important;
+  }
+}

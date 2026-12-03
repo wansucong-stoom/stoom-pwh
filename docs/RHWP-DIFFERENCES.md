@@ -465,6 +465,12 @@ HWP·HWPX의 중첩 표 사례, 합성 문서의 가시성·저장·실행 취�
 
 ## 2. rhwp Studio 편집기 변경
 
+### Android 시험판의 문서 열기와 복구
+
+Android용 편집기는 원본 파싱이 성공할 때까지 현재 화면과 실행 취소 기록을 유지합니다. Studio의 복구 저장소를 HWPX 내보내기와 앱의 문서 복구 화면에 연결합니다. 이 연결은 Android 패키지를 빌드할 때 적용하고 공통 WASM은 r33을 사용합니다. [Android 빌드와 연결 코드](../packaging/android/README.md)
+
+Android 편집기에서는 공통 Studio의 연속 단축키 판정 후에 Android 파일 명령을 처리합니다. 하드웨어 키보드가 붙거나 떨어질 때 편집 화면을 보존합니다.
+
 ### Pwh 0.6.61: 셀 자동 채우기와 모달 키보드 처리
 
 [자동 채우기 빌드 패치](../scripts/patch-auto-fill.mjs)는 공통 명령 registry, 셀 블록 A, 우클릭·상단 표 메뉴를 같은 구현에 연결합니다. [패턴 계산](../src/auto-fill-pattern.mjs)과 [셀 접근](../src/auto-fill-table.mjs)을 분리하고 전체 셀 경로·대상 서식·한 번의 스냅샷을 사용합니다. 사용자 목록은 공통 호스트의 로컬 설정에 저장합니다. [사용법·검증·제한](AUTO-FILL.md)

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' data:; img-src 'self' data: blob:; connect-src 'self' blob:; font-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Pwh Android</title>
+  <link rel="stylesheet" href="rhwp-studio.css">
+  <link rel="stylesheet" href="mobile.css">
+  <script type="module" src="mobile.mjs"></script>
+</head>
+<body>
+  <header id="mobile-header">
+    <div class="mobile-identity">
+      <img src="pwh-icon.png" width="32" height="32" alt="">
+      <div class="mobile-name"><strong>Pwh</strong><span id="mobile-name">새 문서</span></div>
+    </div>
+    <nav aria-label="문서 작업" class="mobile-file-actions">
+      <button type="button" id="mobile-new" disabled>새 문서</button>
+      <button type="button" id="mobile-open" disabled>열기</button>
+      <button type="button" id="mobile-save" disabled>저장</button>
+    </nav>
+  </header>
+  <div id="mobile-recovery" hidden>
+    <span>복구본이 있습니다.</span>
+    <button type="button" id="mobile-recovery-open">복구본 보기</button>
+  </div>
+  <div id="mobile-status" role="status" aria-live="polite">편집기를 불러오는 중입니다.</div>
+  <dialog id="mobile-recovery-dialog" aria-labelledby="mobile-recovery-heading">
+    <h2 id="mobile-recovery-heading">문서 복구</h2>
+    <label for="mobile-recovery-select">복구본</label>
+    <select id="mobile-recovery-select"></select>
+    <div class="mobile-recovery-actions">
+      <button type="button" id="mobile-recovery-close">닫기</button>
+      <button type="button" id="mobile-recovery-restore">복구</button>
+    </div>
+  </dialog>
+  <!-- PWH_STUDIO_BODY -->
+</body>
+</html>
